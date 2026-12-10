@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 티 찾기</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용하고 정확한 출발 시간표
+   IDEA: 골프장 스타트하우스의 티오프 시간표
+   PICTURE: 큰 시간 숫자가 왼쪽에 걸린 결과 목록
+   COLOUR and TYPE: 흰 바탕·검정·잔디 초록 하나, Archivo 숫자 + Noto Sans KR
+   LAYOUT: 상단 조건 패널, 아래 시간표 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--sub:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f5f2,#181a17);--acc:#0f7a3d;--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:Archivo,"Noto Sans KR",sans-serif;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{color:#fff;background:
+  repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 70px,transparent 70px 140px),
+  linear-gradient(160deg,#0f7a3d,#0a4f29)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.lead{color:rgba(255,255,255,.85);margin:0;max-width:34em}
+.yt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:center;max-width:380px;padding:14px 16px;border-radius:14px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;transition:background .2s}
+.yt:hover{background:rgba(255,255,255,.2)}
+.yt img,.yt .ph{grid-row:span 3;width:64px;height:64px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #fff}
+.yt .ph{display:grid;place-items:center;color:#0a4f29;font-weight:800;font-size:22px}
+.yt .nm{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yt .badge{font-size:12px;font-weight:700;background:#e4002b;color:#fff;border-radius:4px;padding:2px 7px}
+.yt .ds{font-size:14px;line-height:1.45;color:rgba(255,255,255,.9)}
+.yt .go2{font-size:14px;font-weight:700;color:#ffd84d}
+.side{display:grid;gap:8px;max-width:380px}
+.sns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sns a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:10px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;font-size:14px;font-weight:700;transition:background .2s}
+.sns a:hover{background:rgba(255,255,255,.2)}
+.sns svg{width:20px;height:20px;flex:none}
+@media(max-width:700px){.top{grid-template-columns:1fr}.yt,.side{max-width:none}}
+</style>
+<header>
+  <div class="band top">
+    <div>
+      <h1>내 티 찾기</h1>
+      <p class="lead">티스캐너의 실시간 티타임을 날짜·지역·시간·가격으로 한 번에 걸러 봅니다. 예약은 각 줄의 링크로 티스캐너에서 하세요.</p>
+    </div>
+    <div class="side">
+    <a class="yt" href="https://www.youtube.com/@%ED%95%91%EA%B1%B0%EC%9A%B0%EB%93%9C%EB%A5%98" target="_blank" rel="noopener" aria-label="유튜브 채널 핑거우드류 보러 가기">
+      <img src="https://yt3.googleusercontent.com/qY58gN0Qg1D7sVJy9T6y1CRBt4nWpx3Px3o5Wjg8sTxuNrDIYnpP08-RchFmDaFzOLOXRuilQg=s160-c-k-c0x00ffffff-no-rj" alt="" onerror="this.outerHTML='&lt;span class=&quot;ph&quot;&gt;핑&lt;/span&gt;'">
+      <span class="nm">핑거우드류 <span class="badge">YouTube</span></span>
+      <span class="ds">골프는 싱글 인생은 벙글..<br>싱글벙글 골퍼 핑거우드류의 스크린 &amp; 필드 골프 도전기 (동영상 / Shorts / 라이브)</span>
+      <span class="go2">채널 보러 가기 →</span>
+    </a>
+    <div class="sns">
+      <a href="https://www.instagram.com/yoo_sangman" target="_blank" rel="noopener" aria-label="인스타그램 yoo_sangman 보러 가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>인스타그램</a>
+      <a href="https://open.kakao.com/o/gAMcSejh" target="_blank" rel="noopener" aria-label="카카오톡 오픈채팅 핑거우드류 Golf 채널 들어가기">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 6l-.9 3.3c-.1.3.3.6.6.4l3.9-2.6c.4 0 .8.1 1.2.1 5 0 9-3.1 9-7S17 4 12 4z"/></svg>오픈채팅방</a>
+    </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.panel{display:grid;gap:18px;border-top:1px solid var(--line)}
+.row h2{font-size:14px;font-weight:700;margin:0 0 8px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;line-height:1.2}
+.chip small{display:block;font-size:13px;color:var(--sub)}
+.chip.sat small{color:#0a5cff}.chip.sun small{color:var(--red)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] small{color:inherit}
+.chip.grp{font-weight:700}
+.chip.part{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.areas{display:grid;gap:8px}
+.areas .sub{display:flex;flex-wrap:wrap;gap:6px;padding-left:12px;border-left:2px solid var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+select,input[type=text],input[type=date]{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.inline{display:flex;gap:8px;align-items:center}
+.checks label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--acc)}
+.go{min-height:52px;padding:0 28px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer;font-size:17px}
+.go:disabled{opacity:.5;cursor:wait}
+.status{color:var(--sub);font-size:15px}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+</style>
+<section class="band panel" aria-label="조회 조건">
+  <div class="row">
+    <h2>날짜 (여러 날 선택 가능)</h2>
+    <div class="chips" id="dates"></div>
+  </div>
+  <div class="row">
+    <h2>지역</h2>
+    <div class="areas" id="areas"><span class="status">지역 목록 불러오는 중…</span></div>
+  </div>
+  <div class="row">
+    <h2>선호구장</h2>
+    <div class="chips" id="favs"></div>
+    <div class="checks inline" style="gap:18px;flex-wrap:wrap;margin-top:6px">
+      <label><input type="checkbox" id="favFirst"> 선호구장 먼저 보기</label>
+      <label><input type="checkbox" id="favOnly"> 선호구장만 보기</label>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="row">
+      <h2>티오프 시간</h2>
+      <div class="inline"><select id="from"></select><span>~</span><select id="to"></select></div>
+      <div class="chips" style="margin-top:8px" id="presets"></div>
+    </div>
+    <div class="row">
+      <h2>1인 그린피 상한</h2>
+      <select id="max">
+        <option value="">제한 없음</option><option>80000</option><option>100000</option><option>120000</option><option>150000</option><option>200000</option>
+      </select>
+      <h2 style="margin-top:12px">골프장 이름</h2>
+      <input type="text" id="q" placeholder="예: 안성, 카운티">
+    </div>
+    <div class="row checks">
+      <h2>인원·조건</h2>
+      <label><input type="checkbox" id="p3"> 3인 플레이 가능만</label>
+      <label><input type="checkbox" id="p2"> 2인 플레이 가능만</label>
+      <label><input type="checkbox" id="no9"> 9홀 상품 빼기</label>
+      <h2 style="margin-top:8px">정렬</h2>
+      <select id="sort"><option value="time">날짜·시간순</option><option value="price">가격 낮은순</option><option value="club">골프장 이름순</option></select>
+    </div>
+  </div>
+  <div class="inline" style="flex-wrap:wrap;gap:16px">
+    <button class="go" id="go" type="button">티 조회</button>
+    <div style="flex:1;min-width:200px"><div class="status" id="status">날짜와 지역을 고르고 조회를 누르세요.</div><div class="bar"><i id="bar"></i></div></div>
+  </div>
+</section>
+
+<style>
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;border-top:6px solid var(--ink);padding-top:14px;margin-bottom:6px}
+.sum b{font-size:clamp(28px,4vw,40px);line-height:1}
+.sum span{color:var(--sub);font-size:14px}
+.day{font-size:15px;font-weight:700;padding:16px 0 6px;border-bottom:2px solid var(--ink)}
+.tee{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.tee .t{font-size:26px;line-height:1}
+.tee .c{font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fav{width:36px;height:36px;margin:-6px 0 -6px -8px;border:0;background:none;cursor:pointer;font-size:22px;line-height:1;color:var(--sub)}
+.fav[aria-pressed=true]{color:#e8a200}
+.favchip{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 6px 4px 12px;border:1px solid #e8a200;border-radius:8px;background:light-dark(#fff8e6,#2a2210)}
+.favchip button{width:32px;height:32px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--sub)}
+.grp-h{font-size:16px;font-weight:700;margin:20px 0 0;padding:6px 10px;border-radius:6px;background:light-dark(#fff8e6,#2a2210)}
+.grp-h.other{background:var(--soft)}
+.tee .m{font-size:14px;color:var(--sub)}
+.tag{display:inline-block;font-size:13px;padding:1px 6px;border-radius:4px;background:var(--soft);margin-right:4px;white-space:nowrap}
+.tee .p{text-align:right;white-space:nowrap}
+.tee .p s{display:block;font-size:13px;color:var(--sub)}
+.tee .p b{font-size:18px}
+.tee a{display:inline-block;margin-top:4px;font-size:14px;color:var(--acc);font-weight:700;min-height:28px}
+.empty{padding:40px 0;color:var(--sub)}
+.more{margin:16px 0;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+@media(max-width:600px){.tee{grid-template-columns:4.4em minmax(0,1fr)}.tee .p{grid-column:2;text-align:left}.tee .p s{display:inline;margin-right:6px}.tee .t{font-size:22px}}
+footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
+</style>
+<section class="band" aria-live="polite">
+  <div id="sum"></div>
+  <div id="list"></div>
+</section>
+<footer class="band">데이터: 티스캐너(teescanner.com) 공개 화면이 쓰는 조회 정보를 그대로 가져옵니다. 개인 조회 용도로만 쓰고, 가격·잔여 티는 예약 시점에 티스캐너에서 다시 확인하세요.</footer>
+
+<script>
+{
+const API='https://foapi.teescanner.com/v1/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ta=document.createElement('textarea');
+const dec=s=>{ta.innerHTML=String(s??'');return ta.value};
+const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const WD=['일','월','화','수','목','금','토'];
+const dLabel=s=>{const[y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return m+'월 '+d+'일 ('+WD[w]+')'};
+
+let S={dates:[],areas:[15,16,17,18],from:'05:00',to:'20:00',max:'',q:'',p3:false,p2:false,no9:true,sort:'time',favFirst:true,favOnly:false};
+try{const v=JSON.parse(localStorage.getItem('teeFinder')||'null');if(v)S={...S,...v,dates:[]}}catch(e){}
+const save=()=>{try{const{dates,...rest}=S;localStorage.setItem('teeFinder',JSON.stringify(rest))}catch(e){}};
+
+/* 날짜 칩: 오늘부터 21일, 기본은 다가오는 토요일 */
+const today=new Date();today.setHours(0,0,0,0);
+const days=[...Array(21)].map((_,i)=>{const d=new Date(today);d.setDate(d.getDate()+i);return d});
+const sat=days.find(d=>d.getDay()===6);S.dates=[ymd(sat||days[0])];
+function drawDates(){
+  $('dates').innerHTML=days.map(d=>{const k=ymd(d),w=d.getDay();
+    return `<button type="button" class="chip ${w===6?'sat':w===0?'sun':''}" data-d="${k}" aria-pressed="${S.dates.includes(k)}"><span class="num">${d.getMonth()+1}/${d.getDate()}</span><small>${WD[w]}</small></button>`}).join('');
+}
+$('dates').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;
+  S.dates=S.dates.includes(k)?S.dates.filter(x=>x!==k):[...S.dates,k].slice(-4);drawDates()});
+drawDates();
+
+/* 시간 */
+const hours=[];for(let h=5;h<=20;h++)hours.push(pad(h)+':00');
+$('from').innerHTML=hours.map(h=>`<option>${h}</option>`).join('');
+$('to').innerHTML=hours.map(h=>`<option>${h}</option>`).join('');
+const PRE=[['전체','05:00','20:00'],['새벽 ~7시','05:00','07:00'],['오전 7~12시','07:00','12:00'],['오후 12~17시','12:00','17:00'],['야간 17시~','17:00','20:00']];
+$('presets').innerHTML=PRE.map((p,i)=>`<button type="button" class="chip" data-p="${i}">${p[0]}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[b.dataset.p];S.from=p[1];S.to=p[2];syncForm();render()});
+
+/* 선호구장: {골프장번호: 이름} 으로 이 브라우저에 저장 */
+let FAV={};try{FAV=JSON.parse(localStorage.getItem('teeFav')||'{}')||{}}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('teeFav',JSON.stringify(FAV))}catch(e){}};
+const isFav=seq=>Object.prototype.hasOwnProperty.call(FAV,seq);
+function drawFavs(){
+  const ks=Object.keys(FAV);
+  $('favs').innerHTML=ks.length?ks.map(k=>`<span class="favchip">★ ${esc(FAV[k])}<button type="button" data-unfav="${esc(k)}" aria-label="${esc(FAV[k])} 선호구장에서 빼기">×</button></span>`).join('')
+    :'<span class="status">아직 없습니다. 조회 결과에서 골프장 이름 옆 ☆를 누르면 선호구장으로 등록됩니다.</span>';
+}
+$('favs').addEventListener('click',e=>{const b=e.target.closest('[data-unfav]');if(!b)return;delete FAV[b.dataset.unfav];saveFav();drawFavs();render()});
+function syncForm(){$('from').value=S.from;$('to').value=S.to;$('max').value=S.max;$('q').value=S.q;$('p3').checked=S.p3;$('p2').checked=S.p2;$('no9').checked=S.no9;$('sort').value=S.sort;$('favFirst').checked=S.favFirst;$('favOnly').checked=S.favOnly}
+syncForm();
+['from','to','max','sort'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.value;save();render()}));
+['p3','p2','no9','favFirst','favOnly'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.checked;save();render()}));
+$('q').addEventListener('input',e=>{S.q=e.target.value.trim();save();render()});
+
+/* 지역 */
+let groups=[];
+async function loadAreas(){
+  try{
+    const j=await fetch(API+'area/getAllAreaList').then(r=>r.json());
+    const L=j.data||[];
+    groups=L.filter(a=>a.step===2).map(g=>({seq:g.area_seq,name:g.area_name,kids:L.filter(a=>a.step===3&&a.parent_area_seq===g.area_seq)}));
+    drawAreas();
+  }catch(e){$('areas').innerHTML='<span class="status">지역 목록을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요.</span>'}
+}
+const leaf=g=>g.kids.length?g.kids.map(k=>k.area_seq):[g.seq];
+function drawAreas(){
+  const on=g=>leaf(g).filter(i=>S.areas.includes(i)).length;
+  const top=groups.map(g=>{const n=on(g),all=leaf(g).length;
+    return `<button type="button" class="chip grp ${n&&n<all?'part':''}" data-g="${g.seq}" aria-pressed="${n===all}">${esc(g.name)}</button>`}).join('');
+  const subs=groups.filter(g=>g.kids.length&&on(g)).map(g=>
+    `<div class="sub"><span class="status" style="align-self:center;min-width:4.5em">${esc(g.name)}</span>${g.kids.map(k=>`<button type="button" class="chip" data-a="${k.area_seq}" aria-pressed="${S.areas.includes(k.area_seq)}">${esc(k.area_name)}</button>`).join('')}</div>`).join('');
+  $('areas').innerHTML=`<div class="chips">${top}</div>${subs}`;
+}
+$('areas').addEventListener('click',e=>{
+  const g=e.target.closest('[data-g]'),a=e.target.closest('[data-a]');
+  if(g){const G=groups.find(x=>x.seq==g.dataset.g),ids=leaf(G),all=ids.every(i=>S.areas.includes(i));
+    S.areas=all?S.areas.filter(i=>!ids.includes(i)):[...new Set([...S.areas,...ids])]}
+  if(a){const i=+a.dataset.a;S.areas=S.areas.includes(i)?S.areas.filter(x=>x!==i):[...S.areas,i]}
+  if(g||a){save();drawAreas()}
+});
+loadAreas();
+
+/* 조회 */
+let rows=[],shown=300,busy=false;
+async function clubsFor(day){
+  const out=[];
+  for(let page=1;page<=5;page++){
+    const fd=new FormData();
+    Object.entries({page,page_size:100,orderType:'low_price',roundDay:day,areaList:S.areas.join(','),_tab:'golfcourse',isScroll:page>1?'Y':'N'}).forEach(([k,v])=>fd.append(k,v));
+    const j=await fetch(API+'booking/getGolfclubListByGolfclub',{method:'POST',body:fd}).then(r=>r.json());
+    const L=(j.data&&j.data.golfclubList)||[];out.push(...L);
+    if(L.length<100||out.length>=((j.data&&j.data.totalCnt)||0))break;
+  }
+  return out;
+}
+async function run(){
+  if(busy)return;
+  if(!S.dates.length){$('status').textContent='날짜를 하나 이상 고르세요.';return}
+  if(!S.areas.length){$('status').textContent='지역을 하나 이상 고르세요.';return}
+  busy=true;$('go').disabled=true;
+  const acc=[];
+  rows=acc;shown=300;render();
+  const bar=$('bar');bar.style.width='0';
+  try{
+    const jobs=[];
+    for(const d of [...S.dates].sort()){
+      $('status').textContent=dLabel(d)+' 골프장 목록 확인 중…';
+      (await clubsFor(d)).filter(c=>c.teecount>0).forEach(c=>jobs.push({d,c}));
+    }
+    let done=0,fail=0;
+    const work=async()=>{
+      while(jobs.length){
+        const{d,c}=jobs.shift();
+        try{
+          const j=await fetch(`${API}booking/getTeeTimeListbyGolfclub?golfclub_seq=${c.golfclub_seq}&roundDay=${d}&b2b_seq=0`).then(r=>r.json());
+          if(j.result!==0)throw new Error('bad');
+          ((j.data&&j.data.teeTimeList)||[]).forEach(t=>acc.push({
+            d,time:t.teetime_time,club:dec(c.golfclub_name),area:dec(c.area_name),grade:c.avg_grade,seq:c.golfclub_seq,
+            course:dec(t.course_name),caddie:dec(t.caddie_name),price:t.min_cost,org:t.min_orgin_cost,
+            p2:!!t.alliance_2p,p3:!!t.alliance_3p,h9:t.is_9h2!=='Y'&&!/18\s*홀|9\s*홀\s*[xX×*]\s*2/.test(dec(t.course_name))&&(t.is_9h==='Y'||/9\s*홀/.test(dec(t.course_name))),cond:dec(t.condition_text)}));
+        }catch(e){fail++}
+        done++;bar.style.width=(done/total*100)+'%';
+        $('status').textContent=`티타임 불러오는 중… 골프장 ${done}/${total}`;
+        if(done%5===0)render();
+        await new Promise(r=>setTimeout(r,120));
+      }
+    };
+    const total=jobs.length||1;
+    await Promise.all([...Array(5)].map(work));
+    $('status').textContent=`조회 완료 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준`+(fail?` · ${fail}곳은 불러오지 못함`:'');
+    rows=acc;
+  }catch(e){$('status').textContent='조회 중 오류가 났습니다. 잠시 뒤 다시 눌러 주세요.';busy=false;$('go').disabled=false;render();return}
+  busy=false;$('go').disabled=false;render();
+}
+$('go').addEventListener('click',()=>run());
+
+function filtered(){
+  const max=Number(S.max)||Infinity,q=S.q.toLowerCase();
+  const L=rows.filter(r=>r.time>=S.from&&r.time<=S.to&&r.price<=max&&(!S.p3||r.p3)&&(!S.p2||r.p2)&&(!S.no9||!r.h9)&&(!q||(r.club+r.area).toLowerCase().includes(q))&&(!S.favOnly||isFav(r.seq)));
+  const by={time:(a,b)=>(a.d+a.time).localeCompare(b.d+b.time)||a.price-b.price,
+            price:(a,b)=>a.price-b.price||(a.d+a.time).localeCompare(b.d+b.time),
+            club:(a,b)=>a.club.localeCompare(b.club,'ko')||(a.d+a.time).localeCompare(b.d+b.time)}[S.sort];
+  return L.sort(by);
+}
+function render(){
+  if(!rows.length){$('sum').innerHTML='';$('list').innerHTML=busy?'':'<p class="empty">아직 조회한 티가 없습니다.</p>';return}
+  const L=filtered(),clubs=new Set(L.map(r=>r.seq)).size,min=L.length?Math.min(...L.map(r=>r.price)):0;
+  $('sum').innerHTML=`<div class="sum"><div><b class="num">${L.length.toLocaleString()}</b> <span>개 티</span></div><div><b class="num">${clubs}</b> <span>곳 골프장</span></div>${L.length?`<div><b class="num">${won(min)}</b> <span>최저 그린피</span></div>`:''}</div>`;
+  if(!L.length){$('list').innerHTML='<p class="empty">조건에 맞는 티가 없습니다. 시간이나 가격 조건을 넓혀 보세요.</p>';return}
+  let h='',count=0;
+  const row=(r,last)=>{
+    const link=`https://www.teescanner.com/booking/detail?golfclub_seq=${encodeURIComponent(r.seq)}&roundDay=${encodeURIComponent(r.d)}&isJoin=N`;
+    const f=isFav(r.seq);
+    return `<div class="tee"><div class="t num">${esc(r.time)}</div>
+      <div><div class="c"><button type="button" class="fav" data-fav="${esc(r.seq)}" data-name="${esc(r.club)}" aria-pressed="${f}" aria-label="${f?'선호구장에서 빼기':'선호구장으로 등록'}">${f?'★':'☆'}</button>${esc(r.club)}</div>
+        <div class="m">${S.sort!=='time'?esc(dLabel(r.d))+' · ':''}${esc(r.area)}${r.course?' · '+esc(r.course)+' 코스':''}${r.grade?' · 평점 '+esc(r.grade):''}</div>
+        <div style="margin-top:4px">${r.caddie?`<span class="tag">${esc(r.caddie)}</span>`:''}${r.p3?'<span class="tag">3인 가능</span>':''}${r.p2?'<span class="tag">2인 가능</span>':''}${r.h9?'<span class="tag">9홀</span>':''}${r.cond?`<span class="tag">${esc(r.cond)}</span>`:''}</div></div>
+      <div class="p">${r.org>r.price?`<s>${won(r.org)}</s>`:''}<b class="num">${won(r.price)}</b><br><a href="${esc(link)}" target="_blank" rel="noopener">티스캐너에서 예약 →</a></div></div>`;
+  };
+  const block=(list,title,cls)=>{
+    if(!list.length||count>=shown)return;
+    if(title)h+=`<div class="grp-h ${cls}">${title} · ${list.length.toLocaleString()}개</div>`;
+    let last='';
+    for(const r of list){if(count>=shown)break;
+      if(S.sort==='time'&&r.d!==last){h+=`<div class="day">${dLabel(r.d)}</div>`;last=r.d}
+      h+=row(r);count++}
+  };
+  const F=L.filter(r=>isFav(r.seq));
+  if(S.favFirst&&!S.favOnly&&F.length){block(F,'★ 선호구장','');block(L.filter(r=>!isFav(r.seq)),'다른 구장','other')}
+  else block(L,'','');
+  if(L.length>shown)h+=`<button type="button" class="more" id="more">${(L.length-shown).toLocaleString()}개 더 보기</button>`;
+  $('list').innerHTML=h;
+  const m=$('more');if(m)m.addEventListener('click',()=>{shown+=300;render()});
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const k=b.dataset.fav;
+  if(isFav(k))delete FAV[k];else FAV[k]=b.dataset.name;saveFav();drawFavs();render()});
+drawFavs();
+render();
+
+}
+</script>
+</body>
+</html>
