@@ -263,15 +263,15 @@ loadAreas();
 
 /* 조회 */
 let rows=[],shown=300,busy=false;
+/* 골프장 목록: 티스캐너는 2페이지부터 앞 페이지 내용을 누적해서 돌려주므로(1~200, 1~300 …)
+   페이지를 넘기지 않고 한 번에 넉넉히(최대 1000곳) 받은 뒤, 같은 골프장은 한 번만 남긴다 */
 async function clubsFor(day){
-  const out=[];
-  for(let page=1;page<=5;page++){
-    const fd=new FormData();
-    Object.entries({page,page_size:100,orderType:'low_price',roundDay:day,areaList:S.areas.join(','),_tab:'golfcourse',isScroll:page>1?'Y':'N'}).forEach(([k,v])=>fd.append(k,v));
-    const j=await fetch(API+'booking/getGolfclubListByGolfclub',{method:'POST',body:fd}).then(r=>r.json());
-    const L=(j.data&&j.data.golfclubList)||[];out.push(...L);
-    if(L.length<100||out.length>=((j.data&&j.data.totalCnt)||0))break;
-  }
+  const fd=new FormData();
+  Object.entries({page:1,page_size:1000,orderType:'low_price',roundDay:day,areaList:S.areas.join(','),_tab:'golfcourse',isScroll:'N'}).forEach(([k,v])=>fd.append(k,v));
+  const j=await fetch(API+'booking/getGolfclubListByGolfclub',{method:'POST',body:fd}).then(r=>r.json());
+  if(j.result!==0||!j.data)throw new Error('club list');
+  const seen=new Set(),out=[];
+  for(const c of j.data.golfclubList||[]){if(!seen.has(c.golfclub_seq)){seen.add(c.golfclub_seq);out.push(c)}}
   return out;
 }
 async function run(){
@@ -284,21 +284,27 @@ async function run(){
   const bar=$('bar');bar.style.width='0';
   try{
     const jobs=[];
+    const badDays=[];
     for(const d of [...S.dates].sort()){
       $('status').textContent=dLabel(d)+' 골프장 목록 확인 중…';
-      (await clubsFor(d)).filter(c=>c.teecount>0).forEach(c=>jobs.push({d,c}));
+      try{(await clubsFor(d)).filter(c=>c.teecount>0).forEach(c=>jobs.push({d,c}))}
+      catch(e){badDays.push(dLabel(d))}
     }
-    let done=0,fail=0;
+    if(!jobs.length&&badDays.length)throw new Error('all days failed');
+    let done=0,fail=0;const seenTee=new Set();
     const work=async()=>{
       while(jobs.length){
         const{d,c}=jobs.shift();
         try{
           const j=await fetch(`${API}booking/getTeeTimeListbyGolfclub?golfclub_seq=${c.golfclub_seq}&roundDay=${d}&b2b_seq=0`).then(r=>r.json());
           if(j.result!==0)throw new Error('bad');
-          ((j.data&&j.data.teeTimeList)||[]).forEach(t=>acc.push({
+          ((j.data&&j.data.teeTimeList)||[]).forEach(t=>{
+            const k=d+'|'+c.golfclub_seq+'|'+(t.teetime_seq||t.teetime_time+t.course_name+t.min_cost);
+            if(seenTee.has(k))return;seenTee.add(k);
+            acc.push({
             d,time:t.teetime_time,club:dec(c.golfclub_name),area:dec(c.area_name),grade:c.avg_grade,seq:c.golfclub_seq,
             course:dec(t.course_name),caddie:dec(t.caddie_name),price:t.min_cost,org:t.min_orgin_cost,
-            p2:!!t.alliance_2p,p3:!!t.alliance_3p,h9:t.is_9h2!=='Y'&&!/18\s*홀|9\s*홀\s*[xX×*]\s*2/.test(dec(t.course_name))&&(t.is_9h==='Y'||/9\s*홀/.test(dec(t.course_name))),cond:dec(t.condition_text)}));
+            p2:!!t.alliance_2p,p3:!!t.alliance_3p,h9:t.is_9h2!=='Y'&&!/18\s*홀|9\s*홀\s*[xX×*]\s*2/.test(dec(t.course_name))&&(t.is_9h==='Y'||/9\s*홀/.test(dec(t.course_name))),cond:dec(t.condition_text)})});
         }catch(e){fail++}
         done++;bar.style.width=(done/total*100)+'%';
         $('status').textContent=`티타임 불러오는 중… 골프장 ${done}/${total}`;
@@ -308,7 +314,7 @@ async function run(){
     };
     const total=jobs.length||1;
     await Promise.all([...Array(5)].map(work));
-    $('status').textContent=`조회 완료 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준`+(fail?` · ${fail}곳은 불러오지 못함`:'');
+    $('status').textContent=`조회 완료 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준`+(fail?` · ${fail}곳은 불러오지 못함`:'')+(badDays.length?` · ${badDays.join(', ')} 목록을 불러오지 못함`:'');
     rows=acc;
   }catch(e){$('status').textContent='조회 중 오류가 났습니다. 잠시 뒤 다시 눌러 주세요.';busy=false;$('go').disabled=false;render();return}
   busy=false;$('go').disabled=false;render();
