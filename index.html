@@ -157,6 +157,20 @@ select,input[type=text],input[type=date]{min-height:44px;padding:8px 10px;border
 .tee{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .tee .t{font-size:26px;line-height:1}
 .tee .c{font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.heart{display:inline-flex;align-items:center;gap:4px;min-height:34px;margin-top:6px;padding:2px 12px;border:1px solid var(--line);border-radius:17px;background:var(--bg);color:var(--sub);cursor:pointer;font-size:13px;font-weight:700}
+.heart[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#cartBtn{position:fixed;right:16px;bottom:16px;z-index:20;display:none;align-items:center;gap:6px;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--red);color:#fff;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#cartBtn.show{display:inline-flex}
+body:has(#cartBtn.show) footer{padding-bottom:96px}
+.cart{border-top:6px solid var(--red)}
+.cart h2{font-size:20px;margin:0}
+.cart .bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cart .btns{display:flex;flex-wrap:wrap;gap:8px}
+.cbtn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:700}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.st.ok{background:#e3f4ea;color:#0f7a3d}.st.gone{background:#fde7ea;color:#c4001f}.st.unk{background:var(--soft);color:var(--sub)}.st.up{background:#fff1dc;color:#a15c00}
+.del{width:36px;height:36px;border:0;background:none;cursor:pointer;font-size:20px;color:var(--sub)}
+.cart .tee.gone{opacity:.55}
 .fav{width:36px;height:36px;margin:-6px 0 -6px -8px;border:0;background:none;cursor:pointer;font-size:22px;line-height:1;color:var(--sub)}
 .fav[aria-pressed=true]{color:#e8a200}
 .favchip{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 6px 4px 12px;border:1px solid #e8a200;border-radius:8px;background:light-dark(#fff8e6,#2a2210)}
@@ -174,6 +188,20 @@ select,input[type=text],input[type=date]{min-height:44px;padding:8px 10px;border
 @media(max-width:600px){.tee{grid-template-columns:4.4em minmax(0,1fr)}.tee .p{grid-column:2;text-align:left}.tee .p s{display:inline;margin-right:6px}.tee .t{font-size:22px}}
 footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
 </style>
+<section class="band cart" id="cart" aria-label="찜한 티" hidden>
+  <div class="bar2">
+    <h2>♥ 찜한 티 <span id="cartN" class="num"></span></h2>
+    <div class="btns">
+      <button type="button" class="cbtn" id="cartCheck">지금 상태 확인</button>
+      <button type="button" class="cbtn" id="cartCopy">목록 복사</button>
+      <button type="button" class="cbtn" id="cartClear">모두 비우기</button>
+    </div>
+  </div>
+  <div class="status" id="cartMsg">조회 결과에서 ♡ 찜을 누르면 여기에 모입니다. 지난 날짜의 티는 자동으로 정리됩니다.</div>
+  <div id="cartList"></div>
+</section>
+<button type="button" id="cartBtn" aria-controls="cart">♥ 찜 <span id="cartBtnN">0</span></button>
+
 <section class="band" aria-live="polite">
   <div id="sum"></div>
   <div id="list"></div>
@@ -302,7 +330,7 @@ async function run(){
             const k=d+'|'+c.golfclub_seq+'|'+(t.teetime_seq||t.teetime_time+t.course_name+t.min_cost);
             if(seenTee.has(k))return;seenTee.add(k);
             acc.push({
-            d,time:t.teetime_time,club:dec(c.golfclub_name),area:dec(c.area_name),grade:c.avg_grade,seq:c.golfclub_seq,
+            d,tseq:t.teetime_seq||'',time:t.teetime_time,club:dec(c.golfclub_name),area:dec(c.area_name),grade:c.avg_grade,seq:c.golfclub_seq,
             course:dec(t.course_name),caddie:dec(t.caddie_name),price:t.min_cost,org:t.min_orgin_cost,
             p2:!!t.alliance_2p,p3:!!t.alliance_3p,h9:t.is_9h2!=='Y'&&!/18\s*홀|9\s*홀\s*[xX×*]\s*2/.test(dec(t.course_name))&&(t.is_9h==='Y'||/9\s*홀/.test(dec(t.course_name))),cond:dec(t.condition_text)})});
         }catch(e){fail++}
@@ -342,7 +370,7 @@ function render(){
       <div><div class="c"><button type="button" class="fav" data-fav="${esc(r.seq)}" data-name="${esc(r.club)}" aria-pressed="${f}" aria-label="${f?'선호구장에서 빼기':'선호구장으로 등록'}">${f?'★':'☆'}</button>${esc(r.club)}</div>
         <div class="m">${S.sort!=='time'?esc(dLabel(r.d))+' · ':''}${esc(r.area)}${r.course?' · '+esc(r.course)+' 코스':''}${r.grade?' · 평점 '+esc(r.grade):''}</div>
         <div style="margin-top:4px">${r.caddie?`<span class="tag">${esc(r.caddie)}</span>`:''}${r.p3?'<span class="tag">3인 가능</span>':''}${r.p2?'<span class="tag">2인 가능</span>':''}${r.h9?'<span class="tag">9홀</span>':''}${r.cond?`<span class="tag">${esc(r.cond)}</span>`:''}</div></div>
-      <div class="p">${r.org>r.price?`<s>${won(r.org)}</s>`:''}<b class="num">${won(r.price)}</b><br><a href="${esc(link)}" target="_blank" rel="noopener">티스캐너에서 예약 →</a></div></div>`;
+      <div class="p">${r.org>r.price?`<s>${won(r.org)}</s>`:''}<b class="num">${won(r.price)}</b><br><a href="${esc(link)}" target="_blank" rel="noopener">티스캐너에서 예약 →</a><br>${heartBtn(r)}</div></div>`;
   };
   const block=(list,title,cls)=>{
     if(!list.length||count>=shown)return;
@@ -359,6 +387,105 @@ function render(){
   $('list').innerHTML=h;
   const m=$('more');if(m)m.addEventListener('click',()=>{shown+=300;render()});
 }
+/* ───── 찜(담기): 마음에 드는 티를 이 브라우저에 모아 두기 ───── */
+const CART_MAX=50;
+const cKey=r=>r.d+'|'+r.seq+'|'+(r.tseq||r.time+r.course);
+let CART=[];
+try{CART=JSON.parse(localStorage.getItem('teeCart')||'[]');if(!Array.isArray(CART))CART=[]}catch(e){CART=[]}
+const todayKey=ymd(today);
+CART=CART.filter(x=>x&&x.d>=todayKey);           // 지난 날짜 자동 정리
+const saveCart=()=>{try{localStorage.setItem('teeCart',JSON.stringify(CART))}catch(e){}};
+saveCart();
+const inCart=r=>CART.some(x=>x.k===cKey(r));
+const ROWS=new Map();                              // 화면에 그린 결과 줄 → 찜할 때 정보 찾기
+function heartBtn(r){
+  const k=cKey(r);ROWS.set(k,r);const on=inCart(r);
+  return `<button type="button" class="heart" data-cart="${esc(k)}" aria-pressed="${on}" aria-label="${on?'찜 빼기':'찜하기'}">${on?'♥ 찜함':'♡ 찜'}</button>`;
+}
+const linkOf=x=>`https://www.teescanner.com/booking/detail?golfclub_seq=${encodeURIComponent(x.seq)}&roundDay=${encodeURIComponent(x.d)}&isJoin=N`;
+function stChip(x){
+  const s=x.st||{state:'unk'};
+  if(s.state==='ok'&&s.price!==x.price)return `<span class="st up">예약 가능 · 가격 ${s.price>x.price?'올라':'내려'} ${won(s.price)}</span>`;
+  if(s.state==='ok')return '<span class="st ok">예약 가능</span>';
+  if(s.state==='gone')return '<span class="st gone">마감됨</span>';
+  return '<span class="st unk">상태 확인 전</span>';
+}
+function drawCart(){
+  const n=CART.length;
+  $('cart').hidden=!n;$('cartN').textContent=n?n+'개':'';$('cartBtnN').textContent=n;$('cartBtn').classList.toggle('show',n>0);
+  const L=[...CART].sort((a,b)=>(a.d+a.time).localeCompare(b.d+b.time));
+  let h='',last='';
+  for(const x of L){
+    if(x.d!==last){h+=`<div class="day">${dLabel(x.d)}</div>`;last=x.d}
+    const gone=x.st&&x.st.state==='gone';
+    h+=`<div class="tee${gone?' gone':''}"><div class="t num">${esc(x.time)}</div>
+      <div><div class="c">${esc(x.club)}</div>
+        <div class="m">${esc(x.area)}${x.course?' · '+esc(x.course)+' 코스':''}${x.caddie?' · '+esc(x.caddie):''}</div>
+        <div style="margin-top:4px">${stChip(x)}</div></div>
+      <div class="p"><b class="num">${won(x.price)}</b><br><a href="${esc(linkOf(x))}" target="_blank" rel="noopener">티스캐너에서 예약 →</a><br>
+        <button type="button" class="del" data-uncart="${esc(x.k)}" aria-label="${esc(x.club)} ${esc(x.time)} 찜 빼기">×</button></div></div>`;
+  }
+  $('cartList').innerHTML=h;
+}
+function toggleCart(k){
+  const i=CART.findIndex(x=>x.k===k);
+  if(i>=0)CART.splice(i,1);
+  else{
+    if(CART.length>=CART_MAX){$('cartMsg').textContent=`찜은 최대 ${CART_MAX}개까지 담을 수 있어요. 필요 없는 티를 먼저 빼 주세요.`;return}
+    const r=ROWS.get(k);if(!r)return;
+    CART.push({k,d:r.d,tseq:r.tseq,time:r.time,seq:r.seq,club:r.club,area:r.area,course:r.course,caddie:r.caddie,price:r.price,at:Date.now(),st:{state:'unk'}});
+  }
+  saveCart();drawCart();render();
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-cart]');if(b)toggleCart(b.dataset.cart)});
+$('cartList').addEventListener('click',e=>{const b=e.target.closest('[data-uncart]');if(b)toggleCart(b.dataset.uncart)});
+$('cartBtn').addEventListener('click',()=>{$('cart').scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* 지금 상태 확인: 찜한 티의 골프장·날짜만 다시 조회해 예약 가능/마감/가격 변동 표시 */
+$('cartCheck').addEventListener('click',async()=>{
+  if(!CART.length)return;
+  const btn=$('cartCheck');btn.disabled=true;
+  const groups=[...new Set(CART.map(x=>x.seq+'|'+x.d))];let done=0,fail=0;
+  for(const g of groups){
+    const[seq,d]=g.split('|');
+    $('cartMsg').textContent=`상태 확인 중… ${++done}/${groups.length}`;
+    try{
+      const j=await fetch(`${API}booking/getTeeTimeListbyGolfclub?golfclub_seq=${encodeURIComponent(seq)}&roundDay=${encodeURIComponent(d)}&b2b_seq=0`).then(r=>r.json());
+      if(j.result!==0)throw new Error('bad');
+      const L=(j.data&&j.data.teeTimeList)||[];
+      for(const x of CART.filter(x=>String(x.seq)===seq&&x.d===d)){
+        const t=L.find(t=>x.tseq?String(t.teetime_seq)===String(x.tseq):(t.teetime_time===x.time&&dec(t.course_name)===x.course));
+        x.st=t?{state:'ok',price:t.min_cost,at:Date.now()}:{state:'gone',at:Date.now()};
+      }
+    }catch(e){fail++}
+    await new Promise(r=>setTimeout(r,150));
+  }
+  saveCart();drawCart();btn.disabled=false;
+  const gone=CART.filter(x=>x.st&&x.st.state==='gone').length;
+  $('cartMsg').textContent=`${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준 확인 완료`+(gone?` · 마감 ${gone}개`:' · 모두 예약 가능')+(fail?` · ${fail}곳 확인 실패`:'');
+});
+
+/* 목록 복사: 단톡방에 붙여 넣기 좋은 글로 */
+$('cartCopy').addEventListener('click',async()=>{
+  const L=[...CART].sort((a,b)=>(a.d+a.time).localeCompare(b.d+b.time));
+  const txt='⛳ 찜한 티 '+L.length+'개\n\n'+L.map(x=>`${dLabel(x.d)} ${x.time} ${x.club}${x.course?' '+x.course:''} ${won(x.price)}\n${linkOf(x)}`).join('\n\n');
+  let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+    try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}
+  }
+  $('cartMsg').textContent=ok?'복사했어요. 카카오톡 대화창에 붙여 넣으면 됩니다.':'복사하지 못했어요. 브라우저가 복사를 막았을 수 있어요.';
+});
+
+/* 모두 비우기: 실수 방지로 두 번 눌러야 비워짐 */
+let clearArm=null;
+$('cartClear').addEventListener('click',()=>{
+  const b=$('cartClear');
+  if(!clearArm){b.textContent='한 번 더 누르면 비워져요';clearArm=setTimeout(()=>{clearArm=null;b.textContent='모두 비우기'},3000);return}
+  clearTimeout(clearArm);clearArm=null;b.textContent='모두 비우기';
+  CART=[];saveCart();drawCart();render();$('cartMsg').textContent='찜 목록을 비웠어요.';
+});
+drawCart();
+
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const k=b.dataset.fav;
   if(isFav(k))delete FAV[k];else FAV[k]=b.dataset.name;saveFav();drawFavs();render()});
 drawFavs();
