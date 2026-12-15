@@ -92,6 +92,11 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:bala
 .homeform input{flex:1 1 220px}
 .hbtn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:700}
 .km{color:var(--acc);font-weight:700;white-space:nowrap}
+.cands{display:grid;gap:6px}
+.cands .ttl{font-size:13px;color:var(--sub)}
+.cand{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--acc);border-radius:8px;background:var(--bg);cursor:pointer;text-align:left;font-weight:700}
+.cand span{font-weight:400;font-size:13px;color:var(--acc);white-space:nowrap}
+.hbtn.del2{color:var(--red);border-color:var(--line)}
 .swipe{display:none;font-weight:400}
 @media(max-width:700px){
   #dates{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;margin-inline:-4px;padding-inline:4px;scrollbar-width:thin}
@@ -133,12 +138,16 @@ select,input[type=text],input[type=date]{min-height:44px;padding:8px 10px;border
       <div class="homeset" id="homeSet"></div>
       <div class="homeform" id="homeForm">
         <input type="text" id="homeQ" placeholder="동 이름까지 입력 (예: 성남시 여수동)" autocomplete="off">
-        <button type="button" class="hbtn" id="homeFind">우리집으로 설정</button>
+        <button type="button" class="hbtn" id="homeFind">주소 찾기</button>
+        <button type="button" class="hbtn del2" id="homeDel" hidden>우리집 지우기</button>
       </div>
+      <div class="cands" id="homeCands" hidden></div>
       <div class="homeform" id="placeForm" hidden>
         <input type="text" id="placeQ" placeholder="찾을 기준 장소 (예: 용인시 기흥구 보정동)" autocomplete="off">
-        <button type="button" class="hbtn" id="placeFind">이 위치로 설정</button>
+        <button type="button" class="hbtn" id="placeFind">주소 찾기</button>
+        <button type="button" class="hbtn del2" id="placeDel" hidden>입력 위치 지우기</button>
       </div>
+      <div class="cands" id="placeCands" hidden></div>
       <div class="homeform" id="hereForm" hidden>
         <button type="button" class="hbtn" id="homeGeo">현재 위치 확인</button>
       </div>
@@ -368,7 +377,7 @@ function drawMode(){
   const R=REF(),r=esc(S.radius);
   if(S.base==='home')
     $('homeSet').innerHTML=R?`우리집 : ${esc(R.label)}<small>우리집에서 반경 ${r}km 안의 골프장만 조회합니다</small>`
-                            :'우리집이 아직 설정되지 않았어요<small>아래에 동 이름을 넣고 [우리집으로 설정]을 누르세요</small>';
+                            :'우리집이 아직 설정되지 않았어요<small>아래에 동 이름을 넣고 [주소 찾기]를 누른 뒤 맞는 곳을 고르세요</small>';
   else if(S.base==='place')
     $('homeSet').innerHTML=R?`입력한 위치 : ${esc(R.label)}<small>입력한 위치에서 반경 ${r}km 안의 골프장만 조회합니다${HOME?' (저장된 우리집은 그대로예요)':''}</small>`
                             :'기준 장소를 아직 입력하지 않았어요<small>친구 집, 모임 장소처럼 기준으로 삼을 곳의 동 이름을 넣으세요</small>';
@@ -376,6 +385,7 @@ function drawMode(){
     $('homeSet').innerHTML=R?`현재 위치 : ${esc(R.label)}<small>${esc(hhmm(R.at))}에 확인한 위치에서 반경 ${r}km 안의 골프장만 조회합니다${HOME?' (저장된 우리집은 그대로예요)':''}</small>`
                             :'현재 위치를 아직 확인하지 않았어요<small>[현재 위치 확인]을 누르면 지금 있는 곳 기준으로 찾습니다</small>';
   $('homeGeo').textContent=HERE?'현재 위치 다시 확인':'현재 위치 확인';
+  $('homeDel').hidden=!HOME;$('placeDel').hidden=!PLACE;
 }
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;S.mode=b.dataset.mode;save();drawMode()});
 $('radius').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.radius=+b.dataset.r;save();drawMode()});
@@ -386,32 +396,61 @@ const niceLabel=r=>{const a=r.address||{};
   const uniq=parts.filter((x,i)=>parts.indexOf(x)===i);
   return uniq.length?uniq.slice(-3).join(' '):String(r.display_name||'').split(',').slice(0,3).reverse().join(' ').trim()};
 async function geo(url){const r=await fetch(url,{headers:{'Accept-Language':'ko'}});if(!r.ok)throw new Error('geo');return r.json()}
-async function lookup(q){
-  const j=await geo('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=kr&accept-language=ko&q='+encodeURIComponent(q));
-  return j.length?{lat:+j[0].lat,lng:+j[0].lon,label:niceLabel(j[0])}:null;
+/* 주소 찾기: 후보를 보여 주고, 사용자가 고른 곳만 설정 (첫 결과를 자동으로 쓰지 않음)
+   버스정류장·도로·등산로 같은 이름 일치는 빼고, 행정구역·장소만 후보로 씀 */
+const PLACE_CLASSES=['place','boundary','railway','amenity','building','tourism','leisure','landuse','aeroway'];
+async function candidates(q){
+  const j=await geo('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&countrycodes=kr&accept-language=ko&q='+encodeURIComponent(q));
+  const seen=new Set(),out=[];
+  for(const r of j){
+    if(!PLACE_CLASSES.includes(r.class))continue;
+    const label=niceLabel(r);if(!label||seen.has(label))continue;seen.add(label);
+    out.push({lat:+(+r.lat).toFixed(5),lng:+(+r.lon).toFixed(5),label});
+    if(out.length>=5)break;
+  }
+  return out;
 }
-$('placeFind').addEventListener('click',async()=>{
-  const q=$('placeQ').value.trim();if(!q){$('homeMsg').textContent='기준으로 삼을 곳의 동 이름을 넣어 주세요. 예: 용인시 기흥구 보정동';return}
+const AFTER={home:'우리집을 설정했어요. 이제 [티 조회]를 누르면 우리집 반경 안의 골프장만 찾습니다.',
+             place:'입력한 위치를 기준으로 설정했어요. 우리집 설정은 바뀌지 않습니다.'};
+let CANDS={home:[],place:[]};
+function drawCands(kind){
+  const box=$(kind+'Cands'),L=CANDS[kind];
+  box.hidden=!L.length;
+  box.innerHTML=L.length?`<div class="ttl">${L.length>1?'아래에서 맞는 곳을 골라 주세요':'이 위치가 맞으면 눌러 주세요'}</div>`+
+    L.map((c,i)=>`<button type="button" class="cand" data-cand="${i}">${esc(c.label)}<span>${kind==='home'?'우리집으로 설정':'이 위치로 설정'} →</span></button>`).join(''):'';
+}
+async function findAddress(kind){
+  const q=$(kind+'Q').value.trim();
+  CANDS[kind]=[];drawCands(kind);
+  if(q.length<2){$('homeMsg').textContent='동 이름까지 넣어 주세요. 예: 성남시 여수동';return}
   $('homeMsg').textContent='주소를 찾는 중…';
   try{
-    const v=await lookup(q);
-    if(!v){$('homeMsg').textContent='주소를 찾지 못했어요. 건물 이름 대신 "○○시 ○○동"처럼 동 이름으로 넣어 보세요.';return}
-    PLACE=v;savePlace();drawMode();
-    $('homeMsg').textContent='입력한 위치를 기준으로 설정했어요. 우리집 설정은 바뀌지 않습니다.';
+    CANDS[kind]=await candidates(q);drawCands(kind);
+    $('homeMsg').textContent=CANDS[kind].length?(CANDS[kind].length>1?`"${q}"(으)로 ${CANDS[kind].length}곳을 찾았어요. 맞는 곳을 골라 주세요.`:'찾은 위치를 확인하고 눌러 주세요.')
+      :`"${q}"에 맞는 주소를 찾지 못했어요. "○○시 ○○동"처럼 시·구와 동 이름을 함께 넣어 보세요.`;
   }catch(e){$('homeMsg').textContent='주소 찾기 서비스에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
-});
-$('placeQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('placeFind').click()});
-$('homeQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('homeFind').click()});
-$('homeFind').addEventListener('click',async()=>{
-  const q=$('homeQ').value.trim();if(!q){$('homeMsg').textContent='동 이름까지 넣어 주세요. 예: 성남시 여수동';return}
-  $('homeMsg').textContent='주소를 찾는 중…';
-  try{
-    const j=await geo('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=kr&accept-language=ko&q='+encodeURIComponent(q));
-    if(!j.length){$('homeMsg').textContent='주소를 찾지 못했어요. 아파트 이름 대신 "○○시 ○○동"처럼 동 이름으로 넣어 보세요.';return}
-    HOME={lat:+j[0].lat,lng:+j[0].lon,label:niceLabel(j[0])};saveHome();drawMode();
-    $('homeMsg').textContent='우리집을 설정했어요. 이제 [티 조회]를 누르면 우리집 반경 안의 골프장만 찾습니다.';
-  }catch(e){$('homeMsg').textContent='주소 찾기 서비스에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
-});
+}
+function pickCand(kind,i){
+  const c=CANDS[kind][i];if(!c)return;
+  if(kind==='home'){HOME=c;saveHome()}else{PLACE=c;savePlace()}
+  CANDS[kind]=[];drawCands(kind);$(kind+'Q').value='';drawMode();$('homeMsg').textContent=AFTER[kind];
+}
+for(const kind of ['home','place']){
+  $(kind+'Find').addEventListener('click',()=>findAddress(kind));
+  $(kind+'Q').addEventListener('keydown',e=>{if(e.key==='Enter')findAddress(kind)});
+  $(kind+'Cands').addEventListener('click',e=>{const b=e.target.closest('[data-cand]');if(b)pickCand(kind,+b.dataset.cand)});
+}
+/* 지우기: 실수 방지로 두 번 눌러야 지워짐 */
+const delArm={};
+for(const [kind,word] of [['home','우리집'],['place','입력 위치']]){
+  $(kind+'Del').addEventListener('click',()=>{
+    const b=$(kind+'Del');
+    if(!delArm[kind]){b.textContent='한 번 더 누르면 지워져요';delArm[kind]=setTimeout(()=>{delArm[kind]=null;b.textContent=word+' 지우기'},3000);return}
+    clearTimeout(delArm[kind]);delArm[kind]=null;b.textContent=word+' 지우기';
+    if(kind==='home'){HOME=null;saveHome()}else{PLACE=null;savePlace()}
+    drawMode();$('homeMsg').textContent=word+' 설정을 지웠어요.';
+  });
+}
 function locateHere(){
   if(!navigator.geolocation){$('homeMsg').textContent='이 브라우저에서는 현재 위치를 쓸 수 없어요. 우리집 기준으로 찾아 주세요.';return}
   $('homeMsg').textContent='현재 위치를 확인하는 중… (브라우저가 위치 권한을 물으면 허용해 주세요)';
