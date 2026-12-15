@@ -180,7 +180,7 @@ select,input[type=text],input[type=date]{min-height:44px;padding:8px 10px;border
       <h2>인원·조건</h2>
       <label><input type="checkbox" id="p3"> 3인 플레이 가능만</label>
       <label><input type="checkbox" id="p2"> 2인 플레이 가능만</label>
-      <label><input type="checkbox" id="no9"> 9홀 상품 빼기</label>
+      <label><input type="checkbox" id="no9"> 18홀만 보기 (9홀·12홀·파3 빼기)</label>
       <h2 style="margin-top:8px">정렬</h2>
       <select id="sort"><option value="time">날짜·시간순</option><option value="price">가격 낮은순</option><option value="club">골프장 이름순</option><option value="dist">가까운 순</option></select>
     </div>
@@ -262,6 +262,15 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const WD=['일','월','화','수','목','금','토'];
 const dLabel=s=>{const[y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return m+'월 '+d+'일 ('+WD[w]+')'};
+/* 라운드 홀 수: 코스 이름에서 계산 (9홀X2 → 18, 12홀(6홀*2) → 12, 1번홀은 시작 홀이라 무시), 모르면 null */
+function holesOf(name,f9,f92){
+  const s=String(name||'').replace(/\d+\s*번\s*홀/g,'');
+  if(/(^|[^\d])18\s*(홀|H)(?![a-z])/i.test(s))return 18;
+  const m=s.match(/(\d+)\s*홀\s*[xX×*]\s*(\d+)/);if(m)return (+m[1])*(+m[2]);
+  const n=s.match(/(^|[^\d])(\d+)\s*(홀|H)(?![a-z])/i);if(n)return +n[2];
+  if(f92==='Y')return 18;if(f9==='Y')return 9;return null;
+}
+const isPar3=club=>/PAR\s*3|파\s*3/i.test(String(club||''));   // 파3(숏) 골프장
 
 let S={dates:[],areas:[15,16,17,18],from:'05:00',to:'20:00',max:'',q:'',p3:false,p2:false,no9:true,sort:'time',favFirst:true,favOnly:false,mode:'area',radius:70,base:'home'};
 try{const v=JSON.parse(localStorage.getItem('teeFinder')||'null');if(v)S={...S,...v,dates:[]}}catch(e){}
@@ -460,7 +469,7 @@ async function run(){
             acc.push({
             d,tseq:t.teetime_seq||'',time:t.teetime_time,km:c.km,kmFrom:c.kmFrom,club:dec(c.golfclub_name),area:dec(c.area_name),grade:c.avg_grade,seq:c.golfclub_seq,
             course:dec(t.course_name),caddie:dec(t.caddie_name),price:t.min_cost,org:t.min_orgin_cost,
-            p2:!!t.alliance_2p,p3:!!t.alliance_3p,h9:t.is_9h2!=='Y'&&!/18\s*홀|9\s*홀\s*[xX×*]\s*2/.test(dec(t.course_name))&&(t.is_9h==='Y'||/9\s*홀/.test(dec(t.course_name))),cond:dec(t.condition_text)})});
+            p2:!!t.alliance_2p,p3:!!t.alliance_3p,holes:holesOf(dec(t.course_name),t.is_9h,t.is_9h2),par3:isPar3(dec(c.golfclub_name)),h9:(h=>h!=null&&h<18)(holesOf(dec(t.course_name),t.is_9h,t.is_9h2))||isPar3(dec(c.golfclub_name)),cond:dec(t.condition_text)})});
         }catch(e){fail++}
         done++;bar.style.width=(done/total*100)+'%';
         $('status').textContent=`티타임 불러오는 중… 골프장 ${done}/${total}`;
@@ -498,7 +507,7 @@ function render(){
     return `<div class="tee"><div class="t num">${esc(r.time)}</div>
       <div><div class="c"><button type="button" class="fav" data-fav="${esc(r.seq)}" data-name="${esc(r.club)}" aria-pressed="${f}" aria-label="${f?'선호구장에서 빼기':'선호구장으로 등록'}">${f?'★':'☆'}</button>${esc(r.club)}</div>
         <div class="m">${S.sort!=='time'?esc(dLabel(r.d))+' · ':''}${esc(r.area)}${r.course?' · '+esc(r.course)+' 코스':''}${r.grade?' · 평점 '+esc(r.grade):''}${r.km!=null?` · <span class="km">${esc(r.kmFrom||'집에서')} ${Math.round(r.km)}km</span>`:''}</div>
-        <div style="margin-top:4px">${r.caddie?`<span class="tag">${esc(r.caddie)}</span>`:''}${r.p3?'<span class="tag">3인 가능</span>':''}${r.p2?'<span class="tag">2인 가능</span>':''}${r.h9?'<span class="tag">9홀</span>':''}${r.cond?`<span class="tag">${esc(r.cond)}</span>`:''}</div></div>
+        <div style="margin-top:4px">${r.caddie?`<span class="tag">${esc(r.caddie)}</span>`:''}${r.p3?'<span class="tag">3인 가능</span>':''}${r.p2?'<span class="tag">2인 가능</span>':''}${r.h9?`<span class="tag">${r.par3?'파3':esc(r.holes)+'홀'}</span>`:''}${r.cond?`<span class="tag">${esc(r.cond)}</span>`:''}</div></div>
       <div class="p">${r.org>r.price?`<s>${won(r.org)}</s>`:''}<b class="num">${won(r.price)}</b><br><a href="${esc(link)}" target="_blank" rel="noopener">티스캐너에서 예약 →</a><br>${heartBtn(r)}</div></div>`;
   };
   const block=(list,title,cls)=>{
