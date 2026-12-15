@@ -352,7 +352,10 @@ try{const v=JSON.parse(localStorage.getItem('teeHome')||'null');if(v&&isFinite(v
 const saveHome=()=>{try{HOME?localStorage.setItem('teeHome',JSON.stringify(HOME)):localStorage.removeItem('teeHome')}catch(e){}};
 const REF=()=>S.base==='here'?HERE:S.base==='place'?PLACE:HOME;   // 지금 기준 위치
 const fromWord=()=>S.base==='here'?'현재 위치에서':S.base==='place'?'입력 위치에서':'집에서';
-const kmTo=(lat,lng)=>{const R=REF();if(!R||!isFinite(lat)||!isFinite(lng))return null;
+/* 거리 기준점: 거리로 찾기 모드 = 고른 기준(우리집/현재 위치/입력 위치), 권역 모드 = 저장된 우리집만 */
+const distRef=()=>S.mode==='home'?REF():HOME;
+const distWord=()=>S.mode==='home'?fromWord():'집에서';
+const kmTo=(lat,lng)=>{const R=distRef();if(!R||!isFinite(lat)||!isFinite(lng))return null;
   const t=x=>x*Math.PI/180,dl=t(lat-R.lat),dn=t(lng-R.lng);
   const a=Math.sin(dl/2)**2+Math.cos(t(R.lat))*Math.cos(t(lat))*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(a))};
 const hhmm=d=>new Date(d).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
@@ -450,7 +453,7 @@ async function run(){
     for(const d of [...S.dates].sort()){
       $('status').textContent=dLabel(d)+' 골프장 목록 확인 중…';
       try{(await clubsFor(d)).filter(c=>c.teecount>0).forEach(c=>{
-        c.km=kmTo(+c.latitude,+c.longitude);c.kmFrom=fromWord();
+        c.km=kmTo(+c.latitude,+c.longitude);c.kmFrom=distWord();
         if(S.mode==='home'&&!(c.km!=null&&c.km<=S.radius))return;
         jobs.push({d,c})})}
       catch(e){badDays.push(dLabel(d))}
