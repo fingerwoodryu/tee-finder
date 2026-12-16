@@ -191,7 +191,7 @@ select,input[type=text],input[type=date]{min-height:44px;padding:8px 10px;border
       <label><input type="checkbox" id="p2"> 2인 플레이 가능만</label>
       <label><input type="checkbox" id="no9"> 18홀만 보기 (9홀·12홀·파3 빼기)</label>
       <h2 style="margin-top:8px">정렬</h2>
-      <select id="sort"><option value="time">날짜·시간순</option><option value="price">가격 낮은순</option><option value="club">골프장 이름순</option><option value="dist">가까운 순</option></select>
+      <select id="sort"><option value="dist">가까운 순</option><option value="price">최저가 순</option><option value="count">티 많은 순</option><option value="club">골프장 이름순</option></select>
     </div>
   </div>
   <div class="inline" style="flex-wrap:wrap;gap:16px">
@@ -235,6 +235,40 @@ body:has(#cartBtn.show) footer{padding-bottom:96px}
 .tee .p b{font-size:18px}
 .tee a{display:inline-block;margin-top:4px;font-size:14px;color:var(--acc);font-weight:700;min-height:28px}
 .empty{padding:40px 0;color:var(--sub)}
+.bands{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.band-c{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--bg);cursor:pointer;font-size:13px;color:var(--sub)}
+.band-c[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.club{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--bg)}
+.club.open{border-color:var(--ink)}
+.club-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;width:100%;padding:12px 14px;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.club-h .nm{font-weight:700;font-size:17px}
+.club-h .m{font-size:13px;color:var(--sub)}
+.club-h .pr{text-align:right;white-space:nowrap}
+.club-h .pr small{display:block;font-size:12px;color:var(--sub)}
+.club-h .pr b{font-size:17px}
+.club-h .ar{font-size:14px;color:var(--sub);transition:transform .15s}
+.club.open .club-h .ar{transform:rotate(180deg)}
+.pv{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pv span{font-size:12px;padding:1px 7px;border-radius:4px;background:var(--soft);color:var(--sub)}
+.club-b{padding:0 14px 14px}
+.dtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.dtab{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:13px}
+.dtab[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tchip{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;min-height:58px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;text-align:left;color:inherit;font:inherit}
+.tchip b{display:block;font-size:18px;line-height:1.2}
+.tchip span{font-size:12px;color:var(--sub)}
+.tchip .hz{position:absolute;right:7px;top:5px;color:var(--red);font-size:13px}
+.tchip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tchip.more2{display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:13px}
+.tdet{margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--soft);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.tdet .tt{font-weight:700}
+.tdet .tt small{font-weight:400;color:var(--sub);font-size:13px;margin-left:6px}
+.tdet .act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tdet .act a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:17px;background:var(--acc);color:#fff;font-weight:700;font-size:13px;text-decoration:none}
+.tdet .heart{margin-top:0}
+.club-h .fav{margin:0}
+@media(max-width:600px){.club-h{grid-template-columns:auto minmax(0,1fr) auto}.club-h .ar{display:none}.tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.tchip b{font-size:16px}}
 .more{margin:16px 0;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
 @media(max-width:600px){.tee{grid-template-columns:4.4em minmax(0,1fr)}.tee .p{grid-column:2;text-align:left}.tee .p s{display:inline;margin-right:6px}.tee .t{font-size:22px}}
 footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
@@ -257,7 +291,7 @@ footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
   <div id="sum"></div>
   <div id="list"></div>
 </section>
-<footer class="band">데이터: 티스캐너(teescanner.com) 공개 화면이 쓰는 조회 정보를 그대로 가져옵니다. 개인 조회 용도로만 쓰고, 가격·잔여 티는 예약 시점에 티스캐너에서 다시 확인하세요.<br><span style="font-size:12px">화면 버전 2026.12.15-2 (우리집 지우기·주소 후보 선택)</span></footer>
+<footer class="band">데이터: 티스캐너(teescanner.com) 공개 화면이 쓰는 조회 정보를 그대로 가져옵니다. 개인 조회 용도로만 쓰고, 가격·잔여 티는 예약 시점에 티스캐너에서 다시 확인하세요.<br><span style="font-size:12px">화면 버전 2026.12.16-1 (골프장별 묶어 보기)</span></footer>
 
 <script>
 {
@@ -281,7 +315,7 @@ function holesOf(name,f9,f92){
 }
 const isPar3=club=>/PAR\s*3|파\s*3/i.test(String(club||''));   // 파3(숏) 골프장
 
-let S={dates:[],areas:[15,16,17,18],from:'05:00',to:'20:00',max:'',q:'',p3:false,p2:false,no9:true,sort:'time',favFirst:true,favOnly:false,mode:'area',radius:70,base:'home'};
+let S={dates:[],areas:[15,16,17,18],from:'05:00',to:'20:00',max:'',q:'',p3:false,p2:false,no9:true,sort:'dist',favFirst:true,favOnly:false,mode:'area',radius:70,base:'home'};
 try{const v=JSON.parse(localStorage.getItem('teeFinder')||'null');if(v)S={...S,...v,dates:[]}}catch(e){}
 const save=()=>{try{const{dates,...rest}=S;localStorage.setItem('teeFinder',JSON.stringify(rest))}catch(e){}};
 
@@ -315,7 +349,7 @@ function drawFavs(){
     :'<span class="status">아직 없습니다. 조회 결과에서 골프장 이름 옆 ☆를 누르면 선호구장으로 등록됩니다.</span>';
 }
 $('favs').addEventListener('click',e=>{const b=e.target.closest('[data-unfav]');if(!b)return;delete FAV[b.dataset.unfav];saveFav();drawFavs();render()});
-function syncForm(){$('from').value=S.from;$('to').value=S.to;$('max').value=S.max;$('q').value=S.q;$('p3').checked=S.p3;$('p2').checked=S.p2;$('no9').checked=S.no9;$('sort').value=S.sort;$('favFirst').checked=S.favFirst;$('favOnly').checked=S.favOnly}
+function syncForm(){if(!['dist','price','count','club'].includes(S.sort))S.sort='dist';$('from').value=S.from;$('to').value=S.to;$('max').value=S.max;$('q').value=S.q;$('p3').checked=S.p3;$('p2').checked=S.p2;$('no9').checked=S.no9;$('sort').value=S.sort;$('favFirst').checked=S.favFirst;$('favOnly').checked=S.favOnly}
 syncForm();
 ['from','to','max','sort'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.value;save();render()}));
 ['p3','p2','no9','favFirst','favOnly'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.checked;save();render()}));
@@ -465,7 +499,7 @@ $('homeGeo').addEventListener('click',locateHere);
 drawMode();
 
 /* 조회 */
-let rows=[],shown=300,busy=false;
+let rows=[],busy=false;
 /* 골프장 목록: 티스캐너는 2페이지부터 앞 페이지 내용을 누적해서 돌려주므로(1~200, 1~300 …)
    페이지를 넘기지 않고 한 번에 넉넉히(최대 1000곳) 받은 뒤, 같은 골프장은 한 번만 남긴다 */
 async function clubsFor(day){
@@ -484,7 +518,7 @@ async function run(){
   if(S.mode!=='home'&&!S.areas.length){$('status').textContent='지역을 하나 이상 고르세요.';return}
   busy=true;$('go').disabled=true;
   const acc=[];
-  rows=acc;shown=300;render();
+  rows=acc;resetView();render();
   const bar=$('bar');bar.style.width='0';
   try{
     const jobs=[];
@@ -530,43 +564,94 @@ $('go').addEventListener('click',()=>run());
 
 function filtered(){
   const max=Number(S.max)||Infinity,q=S.q.toLowerCase();
-  const L=rows.filter(r=>r.time>=S.from&&r.time<=S.to&&r.price<=max&&(!S.p3||r.p3)&&(!S.p2||r.p2)&&(!S.no9||!r.h9)&&(!q||(r.club+r.area).toLowerCase().includes(q))&&(!S.favOnly||isFav(r.seq)));
-  const by={time:(a,b)=>(a.d+a.time).localeCompare(b.d+b.time)||a.price-b.price,
-            price:(a,b)=>a.price-b.price||(a.d+a.time).localeCompare(b.d+b.time),
-            club:(a,b)=>a.club.localeCompare(b.club,'ko')||(a.d+a.time).localeCompare(b.d+b.time),
-            dist:(a,b)=>((a.km??1e9)-(b.km??1e9))||(a.d+a.time).localeCompare(b.d+b.time)}[S.sort]||((a,b)=>(a.d+a.time).localeCompare(b.d+b.time));
-  return L.sort(by);
+  return rows.filter(r=>r.time>=S.from&&r.time<=S.to&&r.price<=max&&(!S.p3||r.p3)&&(!S.p2||r.p2)&&(!S.no9||!r.h9)&&(!q||(r.club+r.area).toLowerCase().includes(q))&&(!S.favOnly||isFav(r.seq)));
 }
+/* 골프장별로 묶기: 골프장 한 곳 = 카드 한 장 */
+function groupClubs(L){
+  const m=new Map();
+  for(const r of L){const sk=String(r.seq);let g=m.get(sk);if(!g){g={seq:sk,club:r.club,area:r.area,grade:r.grade,km:r.km,kmFrom:r.kmFrom,tees:[]};m.set(sk,g)}g.tees.push(r)}
+  const G=[...m.values()];
+  for(const g of G){g.tees.sort((a,b)=>(a.d+a.time).localeCompare(b.d+b.time)||a.price-b.price);g.min=Math.min(...g.tees.map(t=>t.price));g.days=[...new Set(g.tees.map(t=>t.d))].sort()}
+  const byName=(a,b)=>a.club.localeCompare(b.club,'ko');
+  const by={dist:(a,b)=>((a.km??1e9)-(b.km??1e9))||a.min-b.min||byName(a,b),
+            price:(a,b)=>a.min-b.min||byName(a,b),
+            count:(a,b)=>b.tees.length-a.tees.length||a.min-b.min,
+            club:byName}[S.sort]||byName;
+  return G.sort(by);
+}
+const OPEN=new Set(),MANUAL=new Set();   // 펼친 골프장 / 사용자가 직접 접거나 편 골프장
+const DAY={},MOREC=new Set();             // 골프장별 선택한 날짜 / 시간 전부 보기
+let PICK='';                              // 눌러 둔 티(상세 보기)
+let clubShown=30;
+const BANDS=[[1,'새벽','05:00','07:00'],[2,'오전','07:00','12:00'],[3,'오후','12:00','17:00'],[4,'야간','17:00','20:00']];
+function resetView(){OPEN.clear();MANUAL.clear();MOREC.clear();for(const k in DAY)delete DAY[k];PICK='';clubShown=30}
+function teeLink(r){return `https://www.teescanner.com/booking/detail?golfclub_seq=${encodeURIComponent(r.seq)}&roundDay=${encodeURIComponent(r.d)}&isJoin=N`}
 function render(){
   if(!rows.length){$('sum').innerHTML='';$('list').innerHTML=busy?'':'<p class="empty">아직 조회한 티가 없습니다.</p>';return}
-  const L=filtered(),clubs=new Set(L.map(r=>r.seq)).size,min=L.length?Math.min(...L.map(r=>r.price)):0;
-  $('sum').innerHTML=`<div class="sum"><div><b class="num">${L.length.toLocaleString()}</b> <span>개 티</span></div><div><b class="num">${clubs}</b> <span>곳 골프장</span></div>${L.length?`<div><b class="num">${won(min)}</b> <span>최저 그린피</span></div>`:''}</div>`;
+  const L=filtered(),G=groupClubs(L),min=L.length?Math.min(...L.map(r=>r.price)):0;
+  /* 시간대별 개수: 시간 조건만 빼고 같은 조건으로 셈 */
+  const keep={from:S.from,to:S.to};S.from='00:00';S.to='99:99';const all=filtered();S.from=keep.from;S.to=keep.to;
+  const bandBtn=b=>{const n=all.filter(r=>r.time>=b[2]&&r.time<=b[3]).length;const on=S.from===b[2]&&S.to===b[3];
+    return `<button type="button" class="band-c" data-p="${b[0]}" aria-pressed="${on}">${b[1]} ${n.toLocaleString()}</button>`};
+  const allOn=S.from==='05:00'&&S.to==='20:00';
+  $('sum').innerHTML=`<div class="sum"><div><b class="num">${G.length}</b> <span>곳 골프장</span></div><div><b class="num">${L.length.toLocaleString()}</b> <span>개 티</span></div>${L.length?`<div><b class="num">${won(min)}</b> <span>최저 그린피</span></div>`:''}</div>
+    <div class="bands"><button type="button" class="band-c" data-p="0" aria-pressed="${allOn}">전체 ${all.length.toLocaleString()}</button>${BANDS.map(bandBtn).join('')}</div>`;
   if(!L.length){$('list').innerHTML='<p class="empty">조건에 맞는 티가 없습니다. 시간이나 가격 조건을 넓혀 보세요.</p>';return}
+  /* 처음 열 때: 선호구장만 펼쳐 둠 */
+  for(const g of G)if(!MANUAL.has(g.seq)){if(isFav(g.seq))OPEN.add(g.seq);else OPEN.delete(g.seq)}
   let h='',count=0;
-  const row=(r,last)=>{
-    const link=`https://www.teescanner.com/booking/detail?golfclub_seq=${encodeURIComponent(r.seq)}&roundDay=${encodeURIComponent(r.d)}&isJoin=N`;
-    const f=isFav(r.seq);
-    return `<div class="tee"><div class="t num">${esc(r.time)}</div>
-      <div><div class="c"><button type="button" class="fav" data-fav="${esc(r.seq)}" data-name="${esc(r.club)}" aria-pressed="${f}" aria-label="${f?'선호구장에서 빼기':'선호구장으로 등록'}">${f?'★':'☆'}</button>${esc(r.club)}</div>
-        <div class="m">${S.sort!=='time'?esc(dLabel(r.d))+' · ':''}${esc(r.area)}${r.course?' · '+esc(r.course)+' 코스':''}${r.grade?' · 평점 '+esc(r.grade):''}${r.km!=null?` · <span class="km">${esc(r.kmFrom||'집에서')} ${Math.round(r.km)}km</span>`:''}</div>
-        <div style="margin-top:4px">${r.caddie?`<span class="tag">${esc(r.caddie)}</span>`:''}${r.p3?'<span class="tag">3인 가능</span>':''}${r.p2?'<span class="tag">2인 가능</span>':''}${r.h9?`<span class="tag">${r.par3?'파3':esc(r.holes)+'홀'}</span>`:''}${r.cond?`<span class="tag">${esc(r.cond)}</span>`:''}</div></div>
-      <div class="p">${r.org>r.price?`<s>${won(r.org)}</s>`:''}<b class="num">${won(r.price)}</b><br><a href="${esc(link)}" target="_blank" rel="noopener">티스캐너에서 예약 →</a><br>${heartBtn(r)}</div></div>`;
+  const card=g=>{
+    const f=isFav(g.seq),open=OPEN.has(g.seq),multi=g.days.length>1;
+    const day=multi?(g.days.includes(DAY[g.seq])?DAY[g.seq]:g.days[0]):g.days[0];
+    const dayTees=g.tees.filter(t=>t.d===day);
+    const pv=dayTees.slice(0,4).map(t=>`<span class="num">${esc(t.time)}</span>`).join('')+(g.tees.length>4?`<span>+${(g.tees.length-4).toLocaleString()}</span>`:'');
+    let s=`<div class="club${open?' open':''}"><div class="club-h" role="button" tabindex="0" data-club="${esc(g.seq)}" aria-expanded="${open}">
+      <button type="button" class="fav" data-fav="${esc(g.seq)}" data-name="${esc(g.club)}" aria-pressed="${f}" aria-label="${f?'선호구장에서 빼기':'선호구장으로 등록'}">${f?'★':'☆'}</button>
+      <div><div class="nm">${esc(g.club)}</div>
+        <div class="m">${esc(g.area)}${g.km!=null?` · <span class="km">${esc(g.kmFrom||'집에서')} ${Math.round(g.km)}km</span>`:''}${g.grade?' · 평점 '+esc(g.grade):''}${multi?` · ${g.days.length}일`:''}</div>
+        ${open?'':`<div class="pv">${pv}</div>`}</div>
+      <div class="pr"><small>티 ${g.tees.length.toLocaleString()}개</small><b class="num">${won(g.min)}~</b></div>
+      <span class="ar" aria-hidden="true">▼</span></div>`;
+    if(open){
+      s+='<div class="club-b">';
+      if(multi)s+=`<div class="dtabs">${g.days.map(d=>`<button type="button" class="dtab" data-day="${esc(g.seq)}|${esc(d)}" aria-pressed="${d===day}">${esc(dLabel(d))} · ${g.tees.filter(t=>t.d===d).length}</button>`).join('')}</div>`;
+      const all2=MOREC.has(g.seq),LIM=11,list=all2?dayTees:dayTees.slice(0,dayTees.length>LIM+1?LIM:LIM+1);
+      let picked=null;
+      s+='<div class="tgrid">'+list.map(t=>{const k=cKey(t);ROWS.set(k,t);const on=k===PICK;if(on)picked=t;
+        return `<button type="button" class="tchip" data-pick="${esc(k)}" aria-pressed="${on}"><b class="num">${esc(t.time)}</b><span class="num">${won(t.price)}</span>${inCart(t)?'<i class="hz" aria-label="찜함">♥</i>':''}${t.p3||t.p2?`<span style="display:block">${t.p3?'3인':''}${t.p3&&t.p2?'·':''}${t.p2?'2인':''} 가능</span>`:''}</button>`}).join('');
+      if(list.length<dayTees.length)s+=`<button type="button" class="tchip more2" data-morec="${esc(g.seq)}">+${dayTees.length-list.length}개 더 보기</button>`;
+      s+='</div>';
+      if(picked){const t=picked;
+        s+=`<div class="tdet"><div><div class="tt num">${esc(dLabel(t.d))} ${esc(t.time)}<small>${t.course?esc(t.course)+' 코스':''}</small></div>
+          <div style="margin-top:4px">${t.caddie?`<span class="tag">${esc(t.caddie)}</span>`:''}${t.p3?'<span class="tag">3인 가능</span>':''}${t.p2?'<span class="tag">2인 가능</span>':''}${t.h9?`<span class="tag">${t.par3?'파3':esc(t.holes)+'홀'}</span>`:''}${t.cond?`<span class="tag">${esc(t.cond)}</span>`:''}</div></div>
+          <div class="act">${t.org>t.price?`<s style="color:var(--sub);font-size:13px">${won(t.org)}</s>`:''}<b class="num" style="font-size:18px">${won(t.price)}</b>${heartBtn(t)}<a href="${esc(teeLink(t))}" target="_blank" rel="noopener">티스캐너에서 예약 →</a></div></div>`}
+      s+='</div>';
+    }
+    return s+'</div>';
   };
   const block=(list,title,cls)=>{
-    if(!list.length||count>=shown)return;
-    if(title)h+=`<div class="grp-h ${cls}">${title} · ${list.length.toLocaleString()}개</div>`;
-    let last='';
-    for(const r of list){if(count>=shown)break;
-      if(S.sort==='time'&&r.d!==last){h+=`<div class="day">${dLabel(r.d)}</div>`;last=r.d}
-      h+=row(r);count++}
+    if(!list.length||count>=clubShown)return;
+    if(title)h+=`<div class="grp-h ${cls}">${title} · ${list.length}곳</div>`;
+    for(const g of list){if(count>=clubShown)break;h+=card(g);count++}
   };
-  const F=L.filter(r=>isFav(r.seq));
-  if(S.favFirst&&!S.favOnly&&F.length){block(F,'★ 선호구장','');block(L.filter(r=>!isFav(r.seq)),'다른 구장','other')}
-  else block(L,'','');
-  if(L.length>shown)h+=`<button type="button" class="more" id="more">${(L.length-shown).toLocaleString()}개 더 보기</button>`;
+  const F=G.filter(g=>isFav(g.seq));
+  if(S.favFirst&&!S.favOnly&&F.length){block(F,'★ 선호구장','');block(G.filter(g=>!isFav(g.seq)),'다른 구장','other')}
+  else block(G,'','');
+  if(G.length>clubShown)h+=`<button type="button" class="more" id="more">골프장 ${(G.length-clubShown).toLocaleString()}곳 더 보기</button>`;
   $('list').innerHTML=h;
-  const m=$('more');if(m)m.addEventListener('click',()=>{shown+=300;render()});
+  const m=$('more');if(m)m.addEventListener('click',()=>{clubShown+=30;render()});
 }
+$('sum').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[b.dataset.p];
+  if(b.dataset.p!=='0'&&S.from===p[1]&&S.to===p[2]){S.from='05:00';S.to='20:00'}else{S.from=p[1];S.to=p[2]}save();syncForm();render()});
+function toggleClub(seq){MANUAL.add(seq);if(OPEN.has(seq))OPEN.delete(seq);else OPEN.add(seq);render()}
+$('list').addEventListener('click',e=>{
+  if(e.target.closest('[data-fav],[data-cart],a'))return;
+  const d=e.target.closest('[data-day]');if(d){const[s,dd]=d.dataset.day.split('|');DAY[s]=dd;PICK='';render();return}
+  const mc=e.target.closest('[data-morec]');if(mc){MOREC.add(mc.dataset.morec);render();return}
+  const pk=e.target.closest('[data-pick]');if(pk){PICK=PICK===pk.dataset.pick?'':pk.dataset.pick;render();return}
+  const c=e.target.closest('[data-club]');if(c)toggleClub(c.dataset.club);
+});
+$('list').addEventListener('keydown',e=>{const c=e.target.closest('[data-club]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleClub(c.dataset.club)}});
 /* ───── 찜(담기): 마음에 드는 티를 이 브라우저에 모아 두기 ───── */
 const CART_MAX=50;
 const cKey=r=>r.d+'|'+r.seq+'|'+(r.tseq||r.time+r.course);
