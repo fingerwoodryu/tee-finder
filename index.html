@@ -189,6 +189,7 @@ select,input[type=text],input[type=date]{min-height:44px;padding:8px 10px;border
       <h2>인원·조건</h2>
       <label><input type="checkbox" id="p3"> 3인 플레이 가능만</label>
       <label><input type="checkbox" id="p2"> 2인 플레이 가능만</label>
+      <label><input type="checkbox" id="nocad"> 노캐디 가능만</label>
       <label><input type="checkbox" id="no9"> 18홀만 보기 (9홀·12홀·파3 빼기)</label>
       <h2 style="margin-top:8px">정렬</h2>
       <select id="sort"><option value="dist">가까운 순</option><option value="price">최저가 순</option><option value="count">티 많은 순</option><option value="club">골프장 이름순</option></select>
@@ -291,7 +292,7 @@ footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
   <div id="sum"></div>
   <div id="list"></div>
 </section>
-<footer class="band">데이터: 티스캐너(teescanner.com) 공개 화면이 쓰는 조회 정보를 그대로 가져옵니다. 개인 조회 용도로만 쓰고, 가격·잔여 티는 예약 시점에 티스캐너에서 다시 확인하세요.<br><span style="font-size:12px">화면 버전 2026.12.16-1 (골프장별 묶어 보기)</span></footer>
+<footer class="band">데이터: 티스캐너(teescanner.com) 공개 화면이 쓰는 조회 정보를 그대로 가져옵니다. 개인 조회 용도로만 쓰고, 가격·잔여 티는 예약 시점에 티스캐너에서 다시 확인하세요.<br><span style="font-size:12px">화면 버전 2026.12.16-2 (노캐디 가능 필터)</span></footer>
 
 <script>
 {
@@ -315,7 +316,7 @@ function holesOf(name,f9,f92){
 }
 const isPar3=club=>/PAR\s*3|파\s*3/i.test(String(club||''));   // 파3(숏) 골프장
 
-let S={dates:[],areas:[15,16,17,18],from:'05:00',to:'20:00',max:'',q:'',p3:false,p2:false,no9:true,sort:'dist',favFirst:true,favOnly:false,mode:'area',radius:70,base:'home'};
+let S={dates:[],areas:[15,16,17,18],from:'05:00',to:'20:00',max:'',q:'',p3:false,p2:false,nocad:false,no9:true,sort:'dist',favFirst:true,favOnly:false,mode:'area',radius:70,base:'home'};
 try{const v=JSON.parse(localStorage.getItem('teeFinder')||'null');if(v)S={...S,...v,dates:[]}}catch(e){}
 const save=()=>{try{const{dates,...rest}=S;localStorage.setItem('teeFinder',JSON.stringify(rest))}catch(e){}};
 
@@ -349,10 +350,10 @@ function drawFavs(){
     :'<span class="status">아직 없습니다. 조회 결과에서 골프장 이름 옆 ☆를 누르면 선호구장으로 등록됩니다.</span>';
 }
 $('favs').addEventListener('click',e=>{const b=e.target.closest('[data-unfav]');if(!b)return;delete FAV[b.dataset.unfav];saveFav();drawFavs();render()});
-function syncForm(){if(!['dist','price','count','club'].includes(S.sort))S.sort='dist';$('from').value=S.from;$('to').value=S.to;$('max').value=S.max;$('q').value=S.q;$('p3').checked=S.p3;$('p2').checked=S.p2;$('no9').checked=S.no9;$('sort').value=S.sort;$('favFirst').checked=S.favFirst;$('favOnly').checked=S.favOnly}
+function syncForm(){if(!['dist','price','count','club'].includes(S.sort))S.sort='dist';$('from').value=S.from;$('to').value=S.to;$('max').value=S.max;$('q').value=S.q;$('p3').checked=S.p3;$('p2').checked=S.p2;$('nocad').checked=!!S.nocad;$('no9').checked=S.no9;$('sort').value=S.sort;$('favFirst').checked=S.favFirst;$('favOnly').checked=S.favOnly}
 syncForm();
 ['from','to','max','sort'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.value;save();render()}));
-['p3','p2','no9','favFirst','favOnly'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.checked;save();render()}));
+['p3','p2','nocad','no9','favFirst','favOnly'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.checked;save();render()}));
 $('q').addEventListener('input',e=>{S.q=e.target.value.trim();save();render()});
 
 /* 지역 */
@@ -562,9 +563,10 @@ async function run(){
 }
 $('go').addEventListener('click',()=>run());
 
+const isNoCad=r=>/노\s*캐디/.test(String(r.caddie||''));
 function filtered(){
   const max=Number(S.max)||Infinity,q=S.q.toLowerCase();
-  return rows.filter(r=>r.time>=S.from&&r.time<=S.to&&r.price<=max&&(!S.p3||r.p3)&&(!S.p2||r.p2)&&(!S.no9||!r.h9)&&(!q||(r.club+r.area).toLowerCase().includes(q))&&(!S.favOnly||isFav(r.seq)));
+  return rows.filter(r=>r.time>=S.from&&r.time<=S.to&&r.price<=max&&(!S.p3||r.p3)&&(!S.p2||r.p2)&&(!S.nocad||isNoCad(r))&&(!S.no9||!r.h9)&&(!q||(r.club+r.area).toLowerCase().includes(q))&&(!S.favOnly||isFav(r.seq)));
 }
 /* 골프장별로 묶기: 골프장 한 곳 = 카드 한 장 */
 function groupClubs(L){
@@ -618,7 +620,7 @@ function render(){
       const all2=MOREC.has(g.seq),LIM=11,list=all2?dayTees:dayTees.slice(0,dayTees.length>LIM+1?LIM:LIM+1);
       let picked=null;
       s+='<div class="tgrid">'+list.map(t=>{const k=cKey(t);ROWS.set(k,t);const on=k===PICK;if(on)picked=t;
-        return `<button type="button" class="tchip" data-pick="${esc(k)}" aria-pressed="${on}"><b class="num">${esc(t.time)}</b><span class="num">${won(t.price)}</span>${inCart(t)?'<i class="hz" aria-label="찜함">♥</i>':''}${t.p3||t.p2?`<span style="display:block">${t.p3?'3인':''}${t.p3&&t.p2?'·':''}${t.p2?'2인':''} 가능</span>`:''}</button>`}).join('');
+        return `<button type="button" class="tchip" data-pick="${esc(k)}" aria-pressed="${on}"><b class="num">${esc(t.time)}</b><span class="num">${won(t.price)}</span>${inCart(t)?'<i class="hz" aria-label="찜함">♥</i>':''}${t.p3||t.p2?`<span style="display:block">${t.p3?'3인':''}${t.p3&&t.p2?'·':''}${t.p2?'2인':''} 가능</span>`:''}${isNoCad(t)?'<span style="display:block;color:var(--acc);font-weight:700">노캐디</span>':''}</button>`}).join('');
       if(list.length<dayTees.length)s+=`<button type="button" class="tchip more2" data-morec="${esc(g.seq)}">+${dayTees.length-list.length}개 더 보기</button>`;
       s+='</div>';
       if(picked){const t=picked;
