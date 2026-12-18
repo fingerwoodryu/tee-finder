@@ -292,7 +292,7 @@ footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
   <div id="sum"></div>
   <div id="list"></div>
 </section>
-<footer class="band">데이터: 티스캐너(teescanner.com) 공개 화면이 쓰는 조회 정보를 그대로 가져옵니다. 개인 조회 용도로만 쓰고, 가격·잔여 티는 예약 시점에 티스캐너에서 다시 확인하세요.<br><span style="font-size:12px">화면 버전 2026.12.18-2 (채널 사진 내장)</span></footer>
+<footer class="band">데이터: 티스캐너(teescanner.com) 공개 화면이 쓰는 조회 정보를 그대로 가져옵니다. 개인 조회 용도로만 쓰고, 가격·잔여 티는 예약 시점에 티스캐너에서 다시 확인하세요.<br><span style="font-size:12px">화면 버전 2026.12.18-3 (거리 기본 50km)</span></footer>
 
 <style>
 @media(max-width:600px){
@@ -425,8 +425,10 @@ function holesOf(name,f9,f92){
 }
 const isPar3=club=>/PAR\s*3|파\s*3/i.test(String(club||''));   // 파3(숏) 골프장
 
-let S={dates:[],areas:[15,16,17,18],from:'05:00',to:'20:00',max:'',q:'',p3:false,p2:false,nocad:false,no9:true,sort:'dist',favFirst:true,favOnly:false,mode:'area',radius:70,base:'home'};
+let S={dates:[],areas:[15,16,17,18],from:'05:00',to:'20:00',max:'',q:'',p3:false,p2:false,nocad:false,no9:true,sort:'dist',favFirst:true,favOnly:false,mode:'area',radius:50,base:'home'};
 try{const v=JSON.parse(localStorage.getItem('teeFinder')||'null');if(v)S={...S,...v,dates:[]}}catch(e){}
+/* 12/18: 거리로 찾기 기본 반경을 50km로 — 예전 기본값(70km)으로 저장된 경우 한 번만 50km로 바꿈 */
+if(!S.r50){if(S.radius===70||!S.radius)S.radius=50;S.r50=1;try{localStorage.setItem('teeFinder',JSON.stringify({...S,dates:[]}))}catch(e){}}
 const save=()=>{try{const{dates,...rest}=S;localStorage.setItem('teeFinder',JSON.stringify(rest))}catch(e){}};
 
 /* 날짜 칩: 오늘부터 21일, 기본은 다가오는 토요일 */
