@@ -292,7 +292,7 @@ footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
   <div id="sum"></div>
   <div id="list"></div>
 </section>
-<footer class="band">데이터: 티스캐너(teescanner.com) 공개 화면이 쓰는 조회 정보를 그대로 가져옵니다. 개인 조회 용도로만 쓰고, 가격·잔여 티는 예약 시점에 티스캐너에서 다시 확인하세요.<br><span style="font-size:12px">화면 버전 2026.12.18-3 (거리 기본 50km)</span></footer>
+<footer class="band">데이터: 티스캐너(teescanner.com) 공개 화면이 쓰는 조회 정보를 그대로 가져옵니다. 개인 조회 용도로만 쓰고, 가격·잔여 티는 예약 시점에 티스캐너에서 다시 확인하세요.<br><span style="font-size:12px">화면 버전 2026.12.18-4 (모바일 권역 3줄)</span></footer>
 
 <style>
 @media(max-width:600px){
@@ -403,6 +403,15 @@ footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
  .sns a{min-height:48px;height:100%;font-size:14px}
  .sns a[href*="open.kakao"]{display:none}
 }</style>
+<style>
+@media(max-width:600px){
+ #areas>.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #areas>.chips .chip{padding:6px 4px;text-align:center}
+ .areas .sub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-left:10px}
+ .areas .sub>.status{grid-column:1/-1;min-width:0!important;font-size:14px;font-weight:700}
+ .areas .sub .chip{padding:6px 4px;text-align:center}
+}
+</style>
 <script>
 {
 const API='https://foapi.teescanner.com/v1/';
